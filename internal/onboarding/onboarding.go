@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/EdgeNet-project/nodemanager/internal/config"
+	"github.com/EdgeNet-project/nodemanager/internal/logger"
 	"github.com/EdgeNet-project/nodemanager/internal/network"
 	"github.com/EdgeNet-project/nodemanager/internal/system"
 	"github.com/EdgeNet-project/nodemanager/pkg/models"
@@ -32,7 +33,7 @@ type onboardingState struct {
 var state = &onboardingState{}
 
 // Run handles the onboarding process
-func Run(ctx context.Context, logger *zap.Logger, cfg *config.Config, id *models.Node) error {
+func Run(ctx context.Context, logger *logger.Logger, cfg *config.Config, id *models.Node) error {
 	state.mu.Lock()
 	state.node.Code = id.Code
 	state.mu.Unlock()
@@ -182,7 +183,7 @@ func saveNode(path string, node *models.Node) error {
 	return os.WriteFile(path, data, 0644)
 }
 
-func updateUI(logger *zap.Logger) {
+func updateUI(logger *logger.Logger) {
 	var message string
 	state.mu.RLock()
 	status := state.status
@@ -233,7 +234,7 @@ Node Name: %s
 	}
 }
 
-func manageServer(ctx context.Context, logger *zap.Logger) {
+func manageServer(ctx context.Context, logger *logger.Logger) {
 	state.mu.Lock()
 	defer state.mu.Unlock()
 
@@ -271,13 +272,13 @@ func manageServer(ctx context.Context, logger *zap.Logger) {
 	}
 }
 
-func StopServer(logger *zap.Logger) {
+func StopServer(logger *logger.Logger) {
 	state.mu.Lock()
 	defer state.mu.Unlock()
 	state.stopServerLocked(logger)
 }
 
-func (s *onboardingState) stopServerLocked(logger *zap.Logger) {
+func (s *onboardingState) stopServerLocked(logger *logger.Logger) {
 	if s.srv != nil {
 		logger.Info("Shutting down onboarding server")
 		if s.cancel != nil {
@@ -327,17 +328,20 @@ func handleOnboarding(w http.ResponseWriter, r *http.Request) {
 }
 
 // UpdateIssue is kept for backward compatibility if needed, but UI is now managed by Run
+// Edited further to allow for the new logger implementation.
 func UpdateIssue(nodeCode string) error {
 	state.mu.Lock()
 	state.node.Code = nodeCode
 	state.status = "CHECKIN" // Default if called directly
 	state.mu.Unlock()
-	updateUI(zap.NewNop())
+
+	log := logger.NewNop()
+	updateUI(log)
 	return nil
 }
 
 // StartTemporaryServer is kept for backward compatibility if needed
-func StartTemporaryServer(ctx context.Context, logger *zap.Logger, nodeCode string) {
+func StartTemporaryServer(ctx context.Context, logger *logger.Logger, nodeCode string) {
 	state.mu.Lock()
 	state.node.Code = nodeCode
 	state.status = "CHECKIN"

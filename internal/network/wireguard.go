@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/EdgeNet-project/nodemanager/internal/config"
+	"github.com/EdgeNet-project/nodemanager/internal/logger"
 	"github.com/EdgeNet-project/nodemanager/internal/system"
 	"github.com/EdgeNet-project/nodemanager/pkg/models"
 	"github.com/vishvananda/netlink"
@@ -28,7 +29,7 @@ var WireguardConfigPath = "/etc/edgenet/wireguard.json"
 const DefaultInterface = "wg0"
 
 // SetupWireguard handles Phase 4: WireGuard configuration and activation
-func SetupWireguard(ctx context.Context, logger *zap.Logger, cfg *config.Config, id *models.Node) error {
+func SetupWireguard(ctx context.Context, logger *logger.Logger, cfg *config.Config, id *models.Node) error {
 	logger.Info("Setting up WireGuard...")
 
 	// 1. Load or generate keys
@@ -86,7 +87,7 @@ func SetupWireguard(ctx context.Context, logger *zap.Logger, cfg *config.Config,
 }
 
 // LoadOrGenerateKeys loads keys from the config file or generates new ones
-func LoadOrGenerateKeys(logger *zap.Logger) (*models.Wireguard, error) {
+func LoadOrGenerateKeys(logger *logger.Logger) (*models.Wireguard, error) {
 	if _, err := os.Stat(WireguardConfigPath); err == nil {
 		data, err := os.ReadFile(WireguardConfigPath)
 		if err == nil {
@@ -110,7 +111,7 @@ func LoadOrGenerateKeys(logger *zap.Logger) (*models.Wireguard, error) {
 	}, nil
 }
 
-func activate(logger *zap.Logger, server, uuid, code string, wg *models.Wireguard) error {
+func activate(logger *logger.Logger, server, uuid, code string, wg *models.Wireguard) error {
 	reqBody := models.ActivateRequest{
 		SystemUUID: uuid,
 		Code:       code,
@@ -175,7 +176,7 @@ func SaveWireguardConfig(wg *models.Wireguard) error {
 	return os.WriteFile(WireguardConfigPath, data, 0600)
 }
 
-func ConfigureInterface(logger *zap.Logger, wg *models.Wireguard) error {
+func ConfigureInterface(logger *logger.Logger, wg *models.Wireguard) error {
 	const ifName = DefaultInterface
 
 	// ------------------------------------------------------------
@@ -398,7 +399,7 @@ func resolveEndpoint(ep string) (*net.UDPAddr, error) {
 	}, nil
 }
 
-func verifyConnectivity(logger *zap.Logger, wg *models.Wireguard) bool {
+func verifyConnectivity(logger *logger.Logger, wg *models.Wireguard) bool {
 	// Try to ping the peer.
 	// We need an IP to ping. AllowedIPs usually contains the peer's tunnel IP.
 	// If multiple allowed IPs, we try the first one that looks like an IP.
@@ -416,7 +417,7 @@ func verifyConnectivity(logger *zap.Logger, wg *models.Wireguard) bool {
 	return Ping(peerIP)
 }
 
-func isAlreadyConfigured(logger *zap.Logger, wg *models.Wireguard) bool {
+func isAlreadyConfigured(logger *logger.Logger, wg *models.Wireguard) bool {
 	const ifName = DefaultInterface
 
 	link, err := netlink.LinkByName(ifName)

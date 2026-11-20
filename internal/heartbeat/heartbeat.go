@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/EdgeNet-project/nodemanager/internal/config"
+	"github.com/EdgeNet-project/nodemanager/internal/logger"
 	"github.com/EdgeNet-project/nodemanager/internal/metrics"
 	"github.com/EdgeNet-project/nodemanager/internal/system"
 	"github.com/EdgeNet-project/nodemanager/pkg/models"
@@ -17,7 +18,7 @@ import (
 )
 
 // Run starts the heartbeat process, pinging the orchestrator every 5 minutes.
-func Run(ctx context.Context, logger *zap.Logger, cfg *config.Config) {
+func Run(ctx context.Context, logger *logger.Logger, cfg *config.Config) {
 	systemUUID, _ := system.GetSystemUUID()
 	ticker := time.NewTicker(5 * time.Minute)
 	defer ticker.Stop()
@@ -40,7 +41,7 @@ func Run(ctx context.Context, logger *zap.Logger, cfg *config.Config) {
 	}
 }
 
-func ping(ctx context.Context, logger *zap.Logger, server, uuid string, collector metrics.Collector) {
+func ping(ctx context.Context, logger *logger.Logger, server, uuid string, collector metrics.Collector) {
 	reqBody := models.PingRequest{
 		SystemUUID: uuid,
 	}

@@ -1,10 +1,10 @@
 package network
 
 import (
+	"github.com/EdgeNet-project/nodemanager/internal/logger"
+
 	"path/filepath"
 	"testing"
-
-	"go.uber.org/zap"
 )
 
 func TestLoadOrGenerateKeys(t *testing.T) {
@@ -13,7 +13,7 @@ func TestLoadOrGenerateKeys(t *testing.T) {
 	WireguardConfigPath = filepath.Join(tempDir, "wireguard.json")
 	defer func() { WireguardConfigPath = oldPath }()
 
-	logger := zap.NewNop()
+	logger := logger.NewNop()
 
 	// 1. Test generate new keys
 	wg1, err := LoadOrGenerateKeys(logger)

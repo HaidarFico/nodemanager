@@ -7,16 +7,16 @@ import (
 	"os/exec"
 
 	"github.com/EdgeNet-project/nodemanager/internal/config"
+	"github.com/EdgeNet-project/nodemanager/internal/logger"
 	"github.com/EdgeNet-project/nodemanager/pkg/models"
-	"go.uber.org/zap"
 )
 
 type KubernetesProvisioner struct {
-	logger *zap.Logger
+	logger *logger.Logger
 	cfg    *config.Config
 }
 
-func New(logger *zap.Logger, cfg *config.Config) *KubernetesProvisioner {
+func New(logger *logger.Logger, cfg *config.Config) *KubernetesProvisioner {
 	return &KubernetesProvisioner{
 		logger: logger,
 		cfg:    cfg,

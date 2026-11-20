@@ -1,12 +1,14 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"os"
 
 	"github.com/EdgeNet-project/nodemanager/internal/config"
 	"github.com/EdgeNet-project/nodemanager/internal/heartbeat"
 	"github.com/EdgeNet-project/nodemanager/internal/identity"
+	"github.com/EdgeNet-project/nodemanager/internal/logger"
 	"github.com/EdgeNet-project/nodemanager/internal/network"
 	"github.com/EdgeNet-project/nodemanager/internal/onboarding"
 	"github.com/EdgeNet-project/nodemanager/internal/preflight"
@@ -36,8 +38,25 @@ func main() {
 }
 
 func run(cmd *cobra.Command, args []string) {
-	logger, _ := zap.NewProduction()
+	loggerCfg := logger.DefaultConfig()
+	logger, err := logger.Init(loggerCfg)
+	if err != nil {
+		return
+	}
 	defer logger.Sync()
+
+	ctx, cancel := context.WithCancel(context.Background())
+
+	if err := logger.StartWorker(ctx); err != nil {
+		logger.Error("Failed to start logging worker", zap.Error(err))
+		cancel()
+		return
+	}
+
+	defer func() {
+		cancel()
+		logger.Shutdown()
+	}()
 
 	cfg, err := config.Load(configPath)
 	if err != nil {

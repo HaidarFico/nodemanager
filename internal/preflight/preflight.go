@@ -7,6 +7,7 @@ import (
 	"runtime"
 	"time"
 
+	"github.com/EdgeNet-project/nodemanager/internal/logger"
 	"github.com/EdgeNet-project/nodemanager/internal/network"
 	"go.uber.org/zap"
 	"golang.zx2c4.com/wireguard/wgctrl"
@@ -23,7 +24,7 @@ type Result struct {
 }
 
 // Run executes all preflight checks, waiting for network availability if necessary.
-func Run(ctx context.Context, logger *zap.Logger, orchestratorHost string) (*Result, error) {
+func Run(ctx context.Context, logger *logger.Logger, orchestratorHost string) (*Result, error) {
 	// Wait for network to be ready (local interface, gateway, internet)
 	if err := WaitUntilNetworkReady(ctx, logger, orchestratorHost); err != nil {
 		return nil, err
@@ -45,7 +46,7 @@ func Run(ctx context.Context, logger *zap.Logger, orchestratorHost string) (*Res
 // CheckNetwork performs basic network connectivity checks.
 // Note: ICMP may be filtered on some networks, so ping failures are only logged
 // as warnings rather than treated as fatal errors.
-func CheckNetwork(logger *zap.Logger, orchestratorHost string) error {
+func CheckNetwork(logger *logger.Logger, orchestratorHost string) error {
 	// 1. Local interface up
 	if !network.IsAnyInterfaceUp() {
 		return fmt.Errorf("no local network interface is up")
@@ -89,7 +90,7 @@ func CheckNetwork(logger *zap.Logger, orchestratorHost string) error {
 }
 
 // WaitUntilNetworkReady blocks until network connectivity is confirmed, retrying every 5 minutes.
-func WaitUntilNetworkReady(ctx context.Context, logger *zap.Logger, orchestratorHost string) error {
+func WaitUntilNetworkReady(ctx context.Context, logger *logger.Logger, orchestratorHost string) error {
 	for {
 		err := CheckNetwork(logger, orchestratorHost)
 		if err == nil {

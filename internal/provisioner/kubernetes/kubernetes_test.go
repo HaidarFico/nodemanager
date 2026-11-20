@@ -4,11 +4,11 @@ import (
 	"testing"
 
 	"github.com/EdgeNet-project/nodemanager/internal/config"
-	"go.uber.org/zap"
+	"github.com/EdgeNet-project/nodemanager/internal/logger"
 )
 
 func TestKubernetesProvisioner_Name(t *testing.T) {
-	logger := zap.NewNop()
+	logger := logger.NewNop()
 	cfg := &config.Config{}
 	p := New(logger, cfg)
 

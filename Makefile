@@ -29,6 +29,13 @@ install: build
 	install $(BUILD_DIR)/$(BINARY) /usr/local/bin/$(BINARY)
 	install -d /etc/edgenet
 	install -m 644 systemd/nodemanager.service /etc/systemd/system/nodemanager.service
+	install -d /etc/edgenet
+	@if [ ! -f /etc/edgenet/nodemanager.env ]; then \
+		install -m 600 nodemanager.env.example /etc/edgenet/nodemanager.env; \
+		echo "Created /etc/edgenet/nodemanager.env"; \
+	else \
+		echo "Existing environment file preserved"; \
+	fi
 	systemctl daemon-reload
 
 .PHONY: packages

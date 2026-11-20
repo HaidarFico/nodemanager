@@ -5,11 +5,11 @@ import (
 	"testing"
 	"time"
 
-	"go.uber.org/zap"
+	"github.com/EdgeNet-project/nodemanager/internal/logger"
 )
 
 func TestWaitUntilNetworkReadyCancel(t *testing.T) {
-	logger := zap.NewNop()
+	logger := logger.NewNop()
 	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
 	defer cancel()
 

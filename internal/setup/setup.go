@@ -9,6 +9,7 @@ import (
 
 	"github.com/EdgeNet-project/nodemanager/internal/config"
 	"github.com/EdgeNet-project/nodemanager/internal/identity"
+	"github.com/EdgeNet-project/nodemanager/internal/logger"
 	"github.com/EdgeNet-project/nodemanager/internal/system"
 	"github.com/EdgeNet-project/nodemanager/internal/system/user"
 	"go.uber.org/zap"
@@ -22,7 +23,7 @@ type User struct {
 }
 
 // Run performs the setup phase, which adds users and their public ssh keys from a REST API.
-func Run(ctx context.Context, logger *zap.Logger, cfg *config.Config) error {
+func Run(ctx context.Context, logger *logger.Logger, cfg *config.Config) error {
 	logger.Info("Starting setup phase...")
 
 	id, err := identity.LoadOrCreate(cfg.Identity)
