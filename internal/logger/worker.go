@@ -8,8 +8,9 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"os"
 	"time"
+
+	"github.com/EdgeNet-project/nodemanager/internal/config"
 )
 
 type Worker struct {
@@ -26,12 +27,12 @@ func NewWorker(endpoint string) *Worker {
 	}
 }
 
-func NewWorkerFromEnv() (*Worker, error) {
-	endpoint := os.Getenv("LOG_SERVER_URL")
+func NewWorkerFromConfig(cfg *config.Config) (*Worker, error) {
+	endpoint := cfg.LoggingServerEndpoint.Host
 
 	if endpoint == "" {
 		return nil, fmt.Errorf(
-			"LOG_SERVER_URL environment variable is not set",
+			"Logging Host Config is not set",
 		)
 	}
 

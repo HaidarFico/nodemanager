@@ -30,11 +30,11 @@ install: build
 	install -d /etc/edgenet
 	install -m 644 systemd/nodemanager.service /etc/systemd/system/nodemanager.service
 	install -d /etc/edgenet
-	@if [ ! -f /etc/edgenet/nodemanager.env ]; then \
-		install -m 600 nodemanager.env.example /etc/edgenet/nodemanager.env; \
-		echo "Created /etc/edgenet/nodemanager.env"; \
+	@if [ ! -f /etc/edgenet/nodemanager.conf ]; then \
+		install -m 600 ./scripts/nodemanager.conf /etc/edgenet/nodemanager.conf; \
+		echo "Created /etc/edgenet/nodemanager.conf"; \
 	else \
-		echo "Existing environment file preserved"; \
+		echo "Existing config file preserved"; \
 	fi
 	systemctl daemon-reload
 

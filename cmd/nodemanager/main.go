@@ -38,6 +38,12 @@ func main() {
 }
 
 func run(cmd *cobra.Command, args []string) {
+	cfg, err := config.Load(configPath)
+	if err != nil {
+		fmt.Printf("Failed to load configuration: %v\n", err)
+		os.Exit(1)
+	}
+
 	loggerCfg := logger.DefaultConfig()
 	logger, err := logger.Init(loggerCfg)
 	if err != nil {
@@ -47,7 +53,7 @@ func run(cmd *cobra.Command, args []string) {
 
 	ctx, cancel := context.WithCancel(context.Background())
 
-	if err := logger.StartWorker(ctx); err != nil {
+	if err := logger.StartWorker(ctx, cfg); err != nil {
 		logger.Error("Failed to start logging worker", zap.Error(err))
 		cancel()
 		return
@@ -57,11 +63,6 @@ func run(cmd *cobra.Command, args []string) {
 		cancel()
 		logger.Shutdown()
 	}()
-
-	cfg, err := config.Load(configPath)
-	if err != nil {
-		logger.Fatal("Failed to load configuration", zap.Error(err))
-	}
 
 	logger.Info("Starting EdgeNet node manager",
 		zap.String("server", cfg.Server),

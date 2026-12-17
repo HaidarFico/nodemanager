@@ -19,10 +19,17 @@ type Config struct {
 
 	// Orchestrator configuration
 	Orchestrator OrchestratorConfig `mapstructure:"orchestrator"`
+
+	// Logging configuration
+	LoggingServerEndpoint LoggingServerConfig `mapstructure:"logging"`
 }
 
 // OrchestratorConfig holds the orchestrator-related configuration
 type OrchestratorConfig struct {
+	Host string `mapstructure:"host"`
+}
+
+type LoggingServerConfig struct {
 	Host string `mapstructure:"host"`
 }
 
@@ -59,6 +66,10 @@ func Load(configPath string) (*Config, error) {
 
 	if err := v.UnmarshalKey("orchestrator", &cfg.Orchestrator); err != nil {
 		return nil, fmt.Errorf("failed to unmarshal orchestrator config: %w", err)
+	}
+
+	if err := v.UnmarshalKey("logging", &cfg.LoggingServerEndpoint); err != nil {
+		return nil, fmt.Errorf("failed to unmarshal logging config: %w", err)
 	}
 
 	if cfg.Server == "" {

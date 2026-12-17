@@ -8,6 +8,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/EdgeNet-project/nodemanager/internal/config"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 )
@@ -51,7 +52,7 @@ func NewNop() *Logger {
 	}
 }
 
-func (l *Logger) StartWorker(ctx context.Context) error {
+func (l *Logger) StartWorker(ctx context.Context, cfg *config.Config) error {
 	if l.workerDone != nil {
 		return fmt.Errorf("worker already started")
 	}
@@ -61,7 +62,7 @@ func (l *Logger) StartWorker(ctx context.Context) error {
 	l.cancel = cancel
 	l.workerDone = make(chan struct{})
 
-	worker, err := NewWorkerFromEnv()
+	worker, err := NewWorkerFromConfig(cfg)
 	if err != nil {
 		return errors.New("Failed to create worker")
 	}
